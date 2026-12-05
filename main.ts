@@ -1,11 +1,14 @@
-// LEX TOWER, an entry for the make.fun bounty "Build a Word Game People Want to Play"
+// LEX TOWER — Neon Ascent, an entry for the make.fun bounty "Build a Word Game People Want to Play"
 // (Node 22, standard library only). The game is this directory's game/ folder: game/index.html
 // plus game/words.js, plain static files a desktop browser loads offline with no network request.
 // LEX TOWER is a tower-climbing word game: ten floors, each dealing 7 letter tiles and a 60-second
 // clock; spell dictionary words from the tiles (each tile once per word) for length-squared points,
 // chain combos for a score multiplier, hit the floor target to ascend, and clear floor 10 for a
-// final S/A/B/C rating. Clickable tiles and keyboard input, WebAudio-synthesised sound, a lit
-// tower visual tracking the climb. This program hands the entry in: it copies game/ and
+// final S/A/B/C rating. The Neon Ascent edition adds a WILD tile (any letter, once per floor, and
+// it resolves to the letter the player aimed at), a GOLD tile that doubles any word using it, a
+// FEVER mode (chain 8 words for ten seconds of double pay), hints with a first-floor coach tip,
+// particle bursts and floating score popups. Clickable tiles and keyboard input, WebAudio-synthesised
+// sound, a lit tower rail tracking the climb. This program hands the entry in: it copies game/ and
 // screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
 // judge reads, with the vendored make.fun library. The 4 screenshots in screenshots/ (the first by
 // name is the cover) show the title screen, mid-game play, a high-combo moment and the results

@@ -3,766 +3,1083 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LEX TOWER — Climb the Tower of Letters</title>
+<title>LEX TOWER — Neon Ascent</title>
 <style>
-  :root {
-    --ink: #0b0e1a;
-    --ink2: #12172e;
-    --stone: #2a3157;
-    --stone2: #39406e;
-    --gold: #f2c14e;
-    --gold2: #ffd97a;
-    --parchment: #f4ead2;
-    --muted: #9aa3c7;
-    --good: #57d977;
-    --bad: #ff6b6b;
-    --accent: #7c5cff;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { height:100%; }
   body {
-    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    color:#eef1ff; overflow-x:hidden; min-height:100vh;
     background:
-      radial-gradient(1px 1px at 12% 22%, #ffffff88 50%, transparent 51%),
-      radial-gradient(1px 1px at 78% 12%, #ffffff66 50%, transparent 51%),
-      radial-gradient(1.5px 1.5px at 42% 8%, #ffffff55 50%, transparent 51%),
-      radial-gradient(1px 1px at 88% 34%, #ffffff77 50%, transparent 51%),
-      radial-gradient(1px 1px at 25% 48%, #ffffff44 50%, transparent 51%),
-      radial-gradient(1.5px 1.5px at 64% 28%, #ffffff55 50%, transparent 51%),
-      linear-gradient(180deg, #070a16 0%, #10142b 55%, #1a1230 100%);
-    color: var(--parchment);
-    overflow-x: hidden;
-    user-select: none;
+      radial-gradient(1100px 500px at 85% -10%, rgba(124,92,255,.28), transparent 60%),
+      radial-gradient(900px 480px at 8% 110%, rgba(245,197,66,.13), transparent 55%),
+      radial-gradient(700px 380px at 50% 45%, rgba(38,64,160,.35), transparent 70%),
+      linear-gradient(180deg,#070818 0%,#0a0d2a 55%,#070818 100%);
   }
-  #app { max-width: 1180px; margin: 0 auto; padding: 18px 20px 26px; min-height: 100vh; display: flex; flex-direction: column; }
-  header {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 6px 2px 14px; border-bottom: 1px solid #ffffff1f;
+  body.fever { animation:feverPulse 1s ease-in-out infinite; }
+  @keyframes feverPulse {
+    0%,100% { box-shadow:inset 0 0 0 0 rgba(255,138,60,0); }
+    50% { box-shadow:inset 0 0 140px 18px rgba(255,110,40,.35); }
   }
-  .logo { font-size: 30px; font-weight: 900; letter-spacing: 4px; color: var(--gold); text-shadow: 0 2px 14px #f2c14e55; }
-  .logo span { color: var(--parchment); }
-  .header-stats { display: flex; gap: 22px; font-size: 14px; color: var(--muted); }
-  .header-stats b { color: var(--parchment); font-size: 17px; }
-  .screen { display: none; flex: 1; animation: fadeIn .45s ease; }
-  .screen.active { display: flex; flex-direction: column; }
-  body.demo * { animation: none !important; }
-  body.demo .score-pop.show { opacity: 1; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-
-  /* ---------- Title screen ---------- */
-  #screen-title { align-items: center; justify-content: center; text-align: center; padding: 26px 0 10px; }
-  .title-tower { font-size: 54px; line-height: 1; margin-bottom: 6px; filter: drop-shadow(0 6px 18px #00000088); }
-  h1.game-title {
-    font-size: 76px; font-weight: 900; letter-spacing: 10px; line-height: 1.05;
-    background: linear-gradient(180deg, #ffe9a8, var(--gold) 55%, #c98f1f);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    text-shadow: none; filter: drop-shadow(0 4px 16px #f2c14e33);
+  #fx { position:fixed; inset:0; pointer-events:none; z-index:60; }
+  .stage { max-width:1240px; margin:0 auto; padding:14px 22px 26px; position:relative; z-index:2; }
+  /* ---------- header ---------- */
+  header.top {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:6px 2px 12px; border-bottom:1px solid rgba(140,150,255,.16);
   }
-  .tagline { font-size: 19px; color: var(--muted); margin: 10px 0 22px; letter-spacing: 1px; }
-  .howto {
-    background: #141a36cc; border: 1px solid #ffffff26; border-radius: 16px;
-    padding: 18px 26px; max-width: 760px; text-align: left; margin-bottom: 24px;
-    box-shadow: 0 18px 44px #00000066;
+  .logo-sm {
+    font-weight:900; font-size:27px; letter-spacing:4px;
+    background:linear-gradient(180deg,#fff3c4,#f5c542 55%,#c8890a);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 2px 10px rgba(245,197,66,.35));
   }
-  .howto h2 { font-size: 16px; letter-spacing: 3px; color: var(--gold); margin-bottom: 10px; text-align: center; }
-  .howto ul { list-style: none; font-size: 15.5px; line-height: 1.55; color: #dfe4f7; }
-  .howto li { padding-left: 22px; position: relative; margin: 4px 0; }
-  .howto li::before { content: "◆"; position: absolute; left: 2px; color: var(--gold); font-size: 11px; top: 4px; }
-  .howto b { color: var(--gold2); }
-  .big-btn {
-    font-size: 21px; font-weight: 800; letter-spacing: 3px; cursor: pointer;
-    color: #241a02; background: linear-gradient(180deg, var(--gold2), var(--gold));
-    border: none; border-radius: 14px; padding: 16px 46px;
-    box-shadow: 0 10px 26px #f2c14e44, inset 0 1px 0 #ffffffaa;
-    transition: transform .12s ease, box-shadow .12s ease;
+  .logo-sm .neon { background:linear-gradient(180deg,#d9ccff,#7c5cff); -webkit-background-clip:text; background-clip:text; }
+  .top-stats { display:flex; gap:30px; font-size:14px; color:#9aa3d0; letter-spacing:1.5px; }
+  .top-stats b { color:#fff; font-size:19px; margin-left:7px; letter-spacing:.5px; }
+  .top-stats .gold b { color:#ffd968; }
+  .screen { display:none; }
+  .screen.on { display:block; animation:screenIn .45s ease both; }
+  @keyframes screenIn { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
+  /* ---------- title screen ---------- */
+  .title-wrap { display:flex; gap:34px; align-items:stretch; padding-top:26px; }
+  .title-left { flex:1.15; display:flex; flex-direction:column; justify-content:center; }
+  .kicker { color:#b7a6ff; letter-spacing:5px; font-size:13px; font-weight:700; margin-bottom:10px; }
+  .big-logo { font-size:96px; font-weight:900; line-height:.98; letter-spacing:2px; }
+  .big-logo .l1 {
+    background:linear-gradient(180deg,#fff6d8,#f5c542 55%,#cf8f10);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 4px 22px rgba(245,197,66,.35));
   }
-  .big-btn:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 16px 34px #f2c14e66, inset 0 1px 0 #ffffffaa; }
-  .big-btn:active { transform: scale(.98); }
-  .title-foot { margin-top: 16px; font-size: 13px; color: var(--muted); }
+  .big-logo .l2 {
+    background:linear-gradient(180deg,#e6deff,#8f76ff 60%,#5a3df0);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 4px 22px rgba(124,92,255,.45));
+  }
+  .tagline { margin:16px 0 20px; font-size:20px; color:#c6cdf5; line-height:1.45; max-width:520px; }
+  .tagline b { color:#ffd968; }
+  .chips { display:flex; flex-wrap:wrap; gap:9px; margin-bottom:24px; }
+  .chip {
+    background:rgba(20,24,58,.85); border:1px solid rgba(140,150,255,.28);
+    border-radius:999px; padding:8px 14px; font-size:14px; color:#dbe1ff;
+  }
+  .chip b { color:#ffd968; }
+  .chip.hot { border-color:rgba(255,138,60,.55); }
+  .chip.hot b { color:#ffa25e; }
+  .btn {
+    cursor:pointer; border:none; border-radius:14px; font-family:inherit;
+    font-weight:800; letter-spacing:2.5px; transition:transform .12s ease, box-shadow .12s ease, filter .12s;
+  }
+  .btn:hover { transform:translateY(-2px); filter:brightness(1.07); }
+  .btn:active { transform:translateY(1px) scale(.99); }
+  .btn-start {
+    align-self:flex-start; font-size:21px; padding:17px 44px; color:#241a02;
+    background:linear-gradient(180deg,#ffe89a,#f5c542 60%,#e0a615);
+    box-shadow:0 10px 34px rgba(245,197,66,.40), inset 0 1px 0 #fff8dd;
+    animation:btnGlow 2.2s ease-in-out infinite;
+  }
+  @keyframes btnGlow {
+    0%,100% { box-shadow:0 10px 30px rgba(245,197,66,.32), inset 0 1px 0 #fff8dd; }
+    50% { box-shadow:0 10px 46px rgba(245,197,66,.62), inset 0 1px 0 #fff8dd; }
+  }
+  .fineprint { margin-top:15px; font-size:13px; color:#7e87b8; }
 </style>
 </head>
 <body>
-<div id="app">
-  <header>
-    <div class="logo">LEX <span>TOWER</span></div>
-    <div class="header-stats">
-      <div>FLOOR <b id="h-floor">–</b></div>
-      <div>SCORE <b id="h-score">0</b></div>
-      <div>BEST WORD <b id="h-best">–</b></div>
+<style>
+  /* ---------- title hero tower ---------- */
+  .title-right { flex:.85; display:flex; align-items:center; justify-content:center; position:relative; }
+  .hero-card {
+    position:relative; width:404px; padding:22px 20px 18px; border-radius:22px;
+    background:linear-gradient(165deg, rgba(30,34,78,.92), rgba(13,15,40,.94));
+    border:1px solid rgba(140,150,255,.30);
+    box-shadow:0 24px 60px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .hero-cap { text-align:center; font-size:12px; letter-spacing:4px; color:#9aa3d0; margin-bottom:14px; }
+  .hero-word { display:flex; justify-content:center; gap:7px; margin-bottom:9px; }
+  .hero-word.dim { opacity:.45; transform:scale(.92); }
+  .pop {
+    position:absolute; right:-12px; bottom:-14px; transform:rotate(5deg);
+    background:linear-gradient(180deg,#ffe89a,#f5c542); color:#241a02;
+    font-weight:900; font-size:19px; padding:8px 14px; border-radius:12px;
+    box-shadow:0 12px 30px rgba(245,197,66,.45);
+  }
+  .pop small { display:block; font-size:11px; letter-spacing:1.5px; font-weight:800; }
+  .hero-foot { text-align:center; margin-top:13px; font-size:13.5px; color:#aeb6e6; line-height:1.5; }
+  .hero-foot b { color:#ffd968; }
+  .tile.hero { width:44px; height:50px; font-size:23px; border-radius:10px; box-shadow:0 4px 0 #7782b8, 0 8px 16px rgba(0,0,0,.4), inset 0 1px 0 #fff; }
+  .tile.hero.gold { box-shadow:0 4px 0 #9c6d06, 0 8px 20px rgba(245,197,66,.5), inset 0 1px 0 #fffbe8; }
+  .tile.hero-sm { width:34px; height:38px; font-size:16px; border-radius:8px; box-shadow:0 3px 0 #7782b8, 0 6px 12px rgba(0,0,0,.4), inset 0 1px 0 #fff; }
+  .still .screen.on, .still .btn-start, .still .btn-ascend, .still .rail .fl.now,
+  .still .fever-tag.on, .still .grade, .still .tray .tile { animation:none !important; }
+  html.still body.fever { animation:none; box-shadow:inset 0 0 140px 18px rgba(255,110,40,.32); }
+  /* ---------- tiles ---------- */
+  .tile {
+    width:64px; height:72px; border-radius:13px; position:relative; flex:none;
+    display:flex; align-items:center; justify-content:center;
+    font-size:32px; font-weight:900; color:#1c2140; user-select:none;
+    background:linear-gradient(180deg,#fdfdff,#c9d2f5 78%,#aab4e4);
+    box-shadow:0 5px 0 #7782b8, 0 10px 20px rgba(0,0,0,.4), inset 0 1px 0 #fff;
+  }
+  .tile.small { width:46px; height:52px; font-size:23px; border-radius:10px; box-shadow:0 4px 0 #7782b8, 0 7px 14px rgba(0,0,0,.4); }
+  .tile.gold {
+    background:linear-gradient(180deg,#fff3bc,#f5c542 70%,#d99a12); color:#3a2703;
+    box-shadow:0 5px 0 #9c6d06, 0 10px 24px rgba(245,197,66,.45), inset 0 1px 0 #fffbe8;
+  }
+  .tile.wild {
+    background:linear-gradient(180deg,#e9e2ff,#8f76ff 70%,#6846f5); color:#fff;
+    box-shadow:0 5px 0 #452a9e, 0 10px 24px rgba(124,92,255,.5), inset 0 1px 0 #f2edff;
+  }
+  .tile .badge {
+    position:absolute; right:-6px; top:-8px; font-size:11px; font-weight:900; letter-spacing:.4px;
+    background:#ff5a6e; color:#fff; border-radius:999px; padding:2.5px 7px;
+    box-shadow:0 3px 8px rgba(0,0,0,.4);
+  }
+  .tile.wild .badge { background:#ffd968; color:#3a2703; }
+  button.tile { cursor:pointer; border:none; font-family:inherit; transition:transform .1s ease, filter .12s; }
+  button.tile:hover { transform:translateY(-3px); filter:brightness(1.06); }
+  button.tile.used { opacity:.22; pointer-events:none; transform:scale(.92); }
+  button.tile.pulse { animation:tilePulse .8s ease-in-out infinite; }
+  @keyframes tilePulse {
+    0%,100% { box-shadow:0 5px 0 #7782b8, 0 0 0 0 rgba(255,217,104,.0); }
+    50% { box-shadow:0 5px 0 #7782b8, 0 0 0 6px rgba(255,217,104,.55); }
+  }
+  /* ---------- game layout ---------- */
+  .game-wrap { display:flex; gap:20px; padding-top:18px; align-items:flex-start; }
+  .rail {
+    width:92px; flex:none; display:flex; flex-direction:column-reverse; gap:6px;
+    background:rgba(15,17,44,.75); border:1px solid rgba(140,150,255,.2);
+    border-radius:16px; padding:12px 10px;
+  }
+  .rail .fl {
+    text-align:center; font-size:13px; font-weight:800; letter-spacing:1px; padding:7px 0;
+    border-radius:9px; color:#69719e; background:rgba(38,42,84,.5);
+  }
+  .rail .fl.done { background:linear-gradient(180deg,#ffe89a,#f0b92e); color:#3a2703; }
+  .rail .fl.now {
+    background:linear-gradient(180deg,#a68fff,#6846f5); color:#fff;
+    box-shadow:0 0 18px rgba(124,92,255,.65);
+    animation:nowPulse 1.6s ease-in-out infinite;
+  }
+  @keyframes nowPulse { 0%,100% { filter:brightness(1); } 50% { filter:brightness(1.3); } }
+  .rail .cap { text-align:center; font-size:10.5px; letter-spacing:2.5px; color:#69719e; margin-top:2px; }
+  .center-col { flex:1; min-width:0; }
+  .floor-banner { text-align:center; margin-bottom:10px; }
+  .floor-banner .fl-name { font-size:15px; letter-spacing:4px; color:#b7a6ff; font-weight:700; }
+  .floor-banner .fl-theme { font-size:27px; font-weight:900; letter-spacing:1px; margin-top:2px; }
+  .floor-banner .fl-theme span { color:#ffd968; }
+</style>
+<style>
+  .tray {
+    min-height:96px; border:2px dashed rgba(140,150,255,.35); border-radius:18px;
+    display:flex; align-items:center; justify-content:center; gap:8px; padding:10px;
+    background:rgba(13,15,40,.55); position:relative;
+  }
+  .tray .placeholder { color:#69719e; font-size:16px; letter-spacing:1.5px; }
+  .tray .tile { animation:tileIn .18s ease both; }
+  @keyframes tileIn { from { transform:translateY(16px) scale(.8); opacity:0; } to { transform:none; opacity:1; } }
+  .tray.shake { animation:shake .4s ease; }
+  @keyframes shake {
+    0%,100% { transform:none; } 20% { transform:translateX(-9px); } 40% { transform:translateX(8px); }
+    60% { transform:translateX(-6px); } 80% { transform:translateX(4px); }
+  }
+  .msg { text-align:center; min-height:30px; font-size:17.5px; font-weight:700; margin:9px 0 4px; color:#aeb6e6; }
+  .msg.good { color:#39d98a; } .msg.bad { color:#ff5a6e; } .msg.goldmsg { color:#ffd968; } .msg.fevermsg { color:#ffa25e; }
+  .tiles-row { display:flex; justify-content:center; gap:9px; margin:12px 0 6px; flex-wrap:wrap; }
+  .controls { display:flex; justify-content:center; gap:11px; margin-top:14px; flex-wrap:wrap; }
+  .btn-submit {
+    font-size:17px; padding:14px 32px; color:#241a02;
+    background:linear-gradient(180deg,#ffe89a,#f5c542 60%,#e0a615);
+    box-shadow:0 8px 24px rgba(245,197,66,.35), inset 0 1px 0 #fff8dd;
+  }
+  .btn-ghost {
+    font-size:15px; padding:14px 22px; color:#dbe1ff;
+    background:rgba(26,30,70,.9); border:1px solid rgba(140,150,255,.4);
+  }
+  .btn-ghost:disabled { opacity:.35; cursor:default; transform:none; }
+  .btn-ascend {
+    font-size:17px; padding:14px 30px; color:#04240f; display:none;
+    background:linear-gradient(180deg,#a5ffc9,#39d98a 60%,#22b96b);
+    box-shadow:0 8px 28px rgba(57,217,138,.45), inset 0 1px 0 #eafff3;
+    animation:btnGlow2 1.4s ease-in-out infinite;
+  }
+  .btn-ascend.show { display:inline-block; }
+  @keyframes btnGlow2 {
+    0%,100% { box-shadow:0 8px 24px rgba(57,217,138,.35), inset 0 1px 0 #eafff3; }
+    50% { box-shadow:0 8px 40px rgba(57,217,138,.65), inset 0 1px 0 #eafff3; }
+  }
+  .side { width:262px; flex:none; display:flex; flex-direction:column; gap:12px; }
+  .panel {
+    background:rgba(15,17,44,.78); border:1px solid rgba(140,150,255,.2);
+    border-radius:16px; padding:13px 16px;
+  }
+  .panel h4 { font-size:11.5px; letter-spacing:3px; color:#9aa3d0; font-weight:700; margin-bottom:7px; }
+  .panel .big { font-size:33px; font-weight:900; line-height:1; }
+  .bar { height:9px; border-radius:99px; background:rgba(255,255,255,.09); overflow:hidden; margin-top:9px; }
+  .bar i { display:block; height:100%; border-radius:99px; transition:width .3s ease; }
+  .bar .t-fill { background:linear-gradient(90deg,#39d98a,#a5ffc9); }
+  .bar .p-fill { background:linear-gradient(90deg,#6846f5,#b7a6ff); }
+  .bar .f-fill { background:linear-gradient(90deg,#ff8a3c,#ffd968); }
+  .kv { display:flex; justify-content:space-between; font-size:14.5px; color:#aeb6e6; padding:2.5px 0; }
+  .kv b { color:#fff; } .kv b.goldv { color:#ffd968; }
+  .combo-big { font-size:33px; font-weight:900; color:#ffd968; line-height:1; }
+  .fever-tag {
+    display:none; margin-top:8px; font-weight:900; letter-spacing:1.5px; font-size:14px; color:#ffa25e;
+  }
+  .fever-tag.on { display:block; animation:nowPulse .5s ease-in-out infinite; }
+  .found-list { display:flex; flex-wrap:wrap; gap:6px; }
+  .found-list .fw {
+    font-size:13px; font-weight:800; letter-spacing:1px; padding:5px 10px; border-radius:999px;
+    background:rgba(38,42,84,.85); border:1px solid rgba(140,150,255,.3); color:#dbe1ff;
+  }
+  .found-list .fw.goldw { background:linear-gradient(180deg,#ffe89a,#f0b92e); color:#3a2703; border-color:#f5c542; }
+  .found-list .empty { font-size:13.5px; color:#69719e; }
+  .score-pop {
+    position:absolute; font-weight:900; font-size:24px; color:#39d98a; pointer-events:none;
+    text-shadow:0 3px 14px rgba(0,0,0,.6); animation:popUp 1.15s ease-out both; z-index:5; white-space:nowrap;
+  }
+  .score-pop.goldpop { color:#ffd968; } .score-pop.feverpop { color:#ffa25e; }
+  @keyframes popUp {
+    0% { opacity:0; transform:translateY(10px) scale(.7); }
+    15% { opacity:1; transform:translateY(0) scale(1.12); }
+    100% { opacity:0; transform:translateY(-52px) scale(1); }
+  }
+</style>
+<style>
+  /* ---------- floor intro + results ---------- */
+  .intro-card {
+    display:none; text-align:center; padding:30px 20px 26px; margin-top:16px;
+    background:linear-gradient(165deg, rgba(30,34,78,.92), rgba(13,15,40,.94));
+    border:1px solid rgba(140,150,255,.3); border-radius:22px;
+  }
+  .intro-card.on { display:block; animation:screenIn .35s ease both; }
+  .intro-card .ik { font-size:13px; letter-spacing:5px; color:#b7a6ff; font-weight:700; }
+  .intro-card .it { font-size:44px; font-weight:900; margin:8px 0 4px; }
+  .intro-card .it span { color:#ffd968; }
+  .intro-card .id { color:#aeb6e6; font-size:16.5px; line-height:1.55; }
+  .intro-card .id b { color:#fff; }
+  .results-wrap { text-align:center; padding-top:20px; }
+  .grade {
+    font-size:150px; font-weight:900; line-height:1;
+    background:linear-gradient(180deg,#fff6d8,#f5c542 55%,#cf8f10);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 8px 34px rgba(245,197,66,.45));
+    animation:gradeIn .6s cubic-bezier(.2,1.6,.4,1) both;
+  }
+  @keyframes gradeIn { from { transform:scale(.4); opacity:0; } to { transform:scale(1); opacity:1; } }
+  .grade-sub { font-size:21px; color:#c6cdf5; margin:6px 0 22px; }
+  .stat-grid {
+    display:grid; grid-template-columns:repeat(4,1fr); gap:13px;
+    max-width:860px; margin:0 auto 20px;
+  }
+  .stat-cell {
+    background:rgba(15,17,44,.8); border:1px solid rgba(140,150,255,.22);
+    border-radius:16px; padding:16px 8px 13px;
+  }
+  .stat-cell .v { font-size:31px; font-weight:900; }
+  .stat-cell .v.goldv { color:#ffd968; }
+  .stat-cell .k { font-size:11.5px; letter-spacing:2.5px; color:#9aa3d0; margin-top:4px; }
+  .best-words { max-width:860px; margin:0 auto 24px; font-size:15.5px; color:#aeb6e6; line-height:1.9; }
+  .best-words .fw {
+    display:inline-block; margin:0 4px; font-size:14px; font-weight:800; letter-spacing:1px;
+    padding:5px 12px; border-radius:999px; background:rgba(38,42,84,.85);
+    border:1px solid rgba(140,150,255,.3); color:#dbe1ff;
+  }
+  .best-words .fw.goldw { background:linear-gradient(180deg,#ffe89a,#f0b92e); color:#3a2703; }
+  .btn-again {
+    font-size:18px; padding:15px 38px; color:#241a02;
+    background:linear-gradient(180deg,#ffe89a,#f5c542 60%,#e0a615);
+    box-shadow:0 10px 30px rgba(245,197,66,.35), inset 0 1px 0 #fff8dd;
+  }
+  #selftest-out {
+    display:none; white-space:pre-wrap; text-align:left; font:13px/1.5 monospace;
+    background:#0a0c22; border:1px solid #39d98a; border-radius:10px; padding:12px; margin-top:14px;
+  }
+  @media (max-width:900px) {
+    .title-wrap { flex-direction:column; } .big-logo { font-size:64px; }
+    .game-wrap { flex-direction:column; } .side { width:100%; }
+    .rail { flex-direction:row-reverse; width:100%; justify-content:center; }
+    .stat-grid { grid-template-columns:repeat(2,1fr); }
+  }
+</style>
+<canvas id="fx"></canvas>
+<div class="stage">
+  <header class="top">
+    <div class="logo-sm">LEX <span class="neon">TOWER</span></div>
+    <div class="top-stats">
+      <div>FLOOR<b id="ts-floor">—</b></div>
+      <div class="gold">SCORE<b id="ts-score">0</b></div>
+      <div>BEST WORD<b id="ts-best">—</b></div>
     </div>
   </header>
 
-  <!-- Title -->
-  <section id="screen-title" class="screen active">
-    <div class="title-tower">🗼</div>
-    <h1 class="game-title">LEX TOWER</h1>
-    <p class="tagline">Ten floors. Seven letters. Sixty seconds a floor. How high can your vocabulary climb?</p>
-    <div class="howto">
-      <h2>HOW TO CLIMB</h2>
-      <ul>
-        <li>Each floor deals <b>7 letter tiles</b>. Spell English words from them — every tile can be used <b>once per word</b>.</li>
-        <li>Click tiles or type on your keyboard, then press <b>Enter</b> to submit. Words must be in the tower dictionary (3+ letters).</li>
-        <li>A word scores <b>length²</b> points — a 7-letter word is worth 49 before bonuses. Chain valid words to build a <b>combo multiplier</b> up to ×3; a miss breaks the chain.</li>
-        <li>Reach the floor's <b>target score</b> within <b>60 seconds</b> to ascend. Climb early to bank a time bonus, or keep spelling for more points. Miss the target and you retry the floor.</li>
-        <li>Clear <b>floor 10</b> to finish the tower and earn your <b>S / A / B / C</b> rating.</li>
-      </ul>
+  <!-- ======== TITLE ======== -->
+  <section id="screen-title" class="screen on">
+    <div class="title-wrap">
+      <div class="title-left">
+        <div class="kicker">THE WORD-CLIMBING ARCADE</div>
+        <div class="big-logo"><span class="l1">LEX</span><br><span class="l2">TOWER</span></div>
+        <p class="tagline">Ten floors. Seven letters. Sixty seconds a floor.
+          Spell fast, chain combos, and ride the <b>FEVER</b> to the top.</p>
+        <div class="chips">
+          <div class="chip">🧩 <b>7 tiles</b> per floor — every word scores <b>length²</b></div>
+          <div class="chip">⭐ <b>WILD tile</b> — any letter, once a floor</div>
+          <div class="chip">🟡 <b>GOLD tile</b> — words using it pay <b>×2</b></div>
+          <div class="chip hot">🔥 <b>FEVER ×2</b> — chain 8 words to ignite</div>
+          <div class="chip">🏆 Clear floor 10 for the <b>S rating</b></div>
+        </div>
+        <button class="btn btn-start" id="btn-start">▶ START CLIMBING</button>
+        <div class="fineprint">Click tiles or type · Enter submits · Backspace deletes · fully offline, sound on 🔊</div>
+      </div>
+      <div class="title-right">
+        <div class="hero-card">
+          <div class="hero-cap">EVERY FLOOR, A NEW WORD WAITS</div>
+          <div class="hero-word dim" id="hero-w1"></div>
+          <div class="hero-word" id="hero-w2"></div>
+          <div class="hero-word dim" id="hero-w3"></div>
+          <div class="pop"><small>7 LETTERS</small>+49</div>
+          <div class="hero-foot">The top word is hiding in every rack.<br>
+            Find <b>PLANETS</b> on floor 1 — can you?</div>
+        </div>
+      </div>
     </div>
-    <button class="big-btn" id="btn-start">▶ START CLIMBING</button>
-    <p class="title-foot">Keyboard + mouse · works fully offline · sound on for the full tower ambience</p>
   </section>
 
-<style>
-  /* ---------- Game screen ---------- */
-  #screen-game { padding-top: 16px; }
-  .game-grid { display: grid; grid-template-columns: 118px 1fr 252px; gap: 20px; align-items: start; }
-  /* Tower visual */
-  .tower-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-  .tower {
-    width: 92px; background: linear-gradient(180deg, #39406e, #232946);
-    border: 2px solid #4a5288; border-radius: 10px 10px 4px 4px; padding: 10px 10px 8px;
-    box-shadow: inset 0 0 24px #00000055, 0 14px 30px #00000066; position: relative;
-  }
-  .tower::before {
-    content: ""; position: absolute; top: -16px; left: 50%; transform: translateX(-50%);
-    border-left: 30px solid transparent; border-right: 30px solid transparent; border-bottom: 16px solid #4a5288;
-  }
-  .tower-floor {
-    height: 30px; margin: 5px 0; border-radius: 5px; background: #171d38;
-    border: 1px solid #ffffff1a; display: flex; align-items: center; justify-content: center;
-    font-size: 12px; font-weight: 700; color: #6b74a3; letter-spacing: 1px; transition: all .3s ease;
-  }
-  .tower-floor.done { background: #3d3410; color: var(--gold2); border-color: #f2c14e66; }
-  .tower-floor.now {
-    background: linear-gradient(180deg, #6b5510, #4d3d0c); color: #fff3cf; border-color: var(--gold);
-    box-shadow: 0 0 14px #f2c14e88; animation: towerPulse 1.6s ease-in-out infinite;
-  }
-  @keyframes towerPulse { 0%,100% { box-shadow: 0 0 8px #f2c14e55; } 50% { box-shadow: 0 0 20px #f2c14eaa; } }
-  .tower-label { font-size: 11px; letter-spacing: 2px; color: var(--muted); }
-  /* Play column */
-  .play-col { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-  .floor-banner { font-size: 15px; letter-spacing: 3px; color: var(--muted); }
-  .floor-banner b { color: var(--gold2); font-size: 19px; }
-  .tray {
-    min-height: 74px; width: 100%; max-width: 560px; border-radius: 14px;
-    background: #0e1330; border: 2px dashed #4a5288; display: flex; align-items: center;
-    justify-content: center; gap: 7px; padding: 10px 14px; position: relative; transition: border-color .2s, background .2s;
-  }
-  .tray.good { border-color: var(--good); background: #0f2b1a; }
-  .tray.bad { border-color: var(--bad); background: #2b1016; animation: shake .3s ease; }
-  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
-  .tray-letter {
-    width: 46px; height: 54px; border-radius: 9px; font-size: 28px; font-weight: 900;
-    display: flex; align-items: center; justify-content: center; color: #241a02;
-    background: linear-gradient(180deg, #ffe9a8, var(--gold)); box-shadow: 0 4px 10px #00000066;
-    animation: popIn .16s ease;
-  }
-  @keyframes popIn { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-  .tray-empty { color: #5d6691; font-size: 15px; letter-spacing: 2px; }
-  .score-pop {
-    position: absolute; right: 16px; top: -16px; font-size: 26px; font-weight: 900; color: var(--good);
-    text-shadow: 0 2px 10px #000000aa; opacity: 0; pointer-events: none;
-  }
-  .score-pop.show { animation: floatUp 1.1s ease forwards; }
-  @keyframes floatUp { 0% { opacity: 0; transform: translateY(8px); } 18% { opacity: 1; } 100% { opacity: 0; transform: translateY(-26px); } }
-  .message { min-height: 24px; font-size: 16px; font-weight: 700; letter-spacing: 1px; }
-  .message.good { color: var(--good); } .message.bad { color: var(--bad); } .message.info { color: var(--gold2); }
-  .tiles { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-  .tile {
-    width: 66px; height: 76px; border-radius: 12px; cursor: pointer; position: relative;
-    font-size: 34px; font-weight: 900; color: var(--parchment);
-    background: linear-gradient(180deg, var(--stone2), var(--stone));
-    border: 2px solid #59619b; box-shadow: 0 8px 16px #00000077, inset 0 1px 0 #ffffff33;
-    display: flex; align-items: center; justify-content: center;
-    transition: transform .1s ease, opacity .15s, filter .15s;
-  }
-  .tile:hover { transform: translateY(-3px); border-color: var(--gold); }
-  .tile.used { opacity: .28; filter: grayscale(.7); transform: scale(.94); pointer-events: none; }
-  .tile .pts { position: absolute; right: 6px; bottom: 4px; font-size: 11px; color: var(--gold2); font-weight: 700; }
-  .controls { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
-  .btn {
-    font-size: 16px; font-weight: 800; letter-spacing: 2px; cursor: pointer; border-radius: 11px;
-    padding: 12px 26px; border: 2px solid #59619b; color: var(--parchment); background: #1c2347;
-    transition: transform .1s ease, background .15s, border-color .15s;
-  }
-  .btn:hover { transform: translateY(-2px); border-color: var(--gold); }
-  .btn:active { transform: scale(.97); }
-  .btn.primary { background: linear-gradient(180deg, var(--gold2), var(--gold)); color: #241a02; border-color: #ffe9a8; }
-  .btn.ascend-ready { background: linear-gradient(180deg, #8bf0a4, #3ecf62); color: #06270f; border-color: #b9ffd0; animation: towerPulse 1.2s infinite; }
-  .btn:disabled { opacity: .45; cursor: default; transform: none; animation: none; }
-  /* Stats column */
-  .stats-col { display: flex; flex-direction: column; gap: 14px; }
-  .panel { background: #141a36cc; border: 1px solid #ffffff26; border-radius: 14px; padding: 14px 16px; }
-  .panel h3 { font-size: 12px; letter-spacing: 3px; color: var(--muted); margin-bottom: 9px; }
-  .timer-num { font-size: 34px; font-weight: 900; line-height: 1; }
-  .timer-num.low { color: var(--bad); animation: towerPulse .8s infinite; }
-  .bar { height: 12px; border-radius: 7px; background: #0a0e22; overflow: hidden; margin-top: 9px; border: 1px solid #ffffff1f; }
-  .bar-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #3ecf62, #9be15d); transition: width .2s linear; }
-  .bar-fill.low { background: linear-gradient(90deg, #ff6b6b, #ff9f43); }
-  .target-fill { background: linear-gradient(90deg, var(--accent), #b18cff); }
-  .stat-row { display: flex; justify-content: space-between; font-size: 15px; margin: 3px 0; }
-  .stat-row b { color: var(--gold2); }
-  .combo-big { font-size: 30px; font-weight: 900; color: var(--gold); line-height: 1.1; }
-  .combo-big.hot { color: #ffb347; text-shadow: 0 0 16px #ffb34788; }
-  .found-list { display: flex; flex-wrap: wrap; gap: 6px; max-height: 190px; overflow-y: auto; }
-  .found-word {
-    font-size: 13px; font-weight: 700; letter-spacing: 1px; padding: 4px 9px; border-radius: 20px;
-    background: #232c5c; border: 1px solid #46509a; color: #dfe4f7; animation: popIn .2s ease;
-  }
-  .found-word.long { background: #4d3d0c; border-color: var(--gold); color: #fff3cf; }
-  .found-empty { color: #5d6691; font-size: 13px; }
-</style>
-
-  <!-- Game -->
+  <!-- ======== GAME ======== -->
   <section id="screen-game" class="screen">
-    <div class="game-grid">
-      <div class="tower-wrap">
-        <div class="tower" id="tower"></div>
-        <div class="tower-label">THE TOWER</div>
-      </div>
-      <div class="play-col">
-        <div class="floor-banner" id="floor-banner">FLOOR <b>1</b> · TARGET <b>100</b></div>
-        <div class="tray" id="tray">
-          <span class="tray-empty" id="tray-empty">BUILD A WORD…</span>
-          <span class="score-pop" id="score-pop">+49</span>
+    <div class="intro-card" id="intro-card">
+      <div class="ik" id="intro-k">FLOOR 1 OF 10</div>
+      <div class="it" id="intro-t">The <span>PLANETS</span> Floor</div>
+      <div class="id" id="intro-d"></div>
+      <br>
+      <button class="btn btn-start" id="btn-go">CLIMB ▶</button>
+    </div>
+    <div class="game-wrap" id="game-wrap" style="display:none">
+      <div class="rail" id="rail"><div class="cap">THE TOWER</div></div>
+      <div class="center-col">
+        <div class="floor-banner">
+          <div class="fl-name" id="fl-name">FLOOR 1 · TARGET 100</div>
+          <div class="fl-theme" id="fl-theme">The <span>PLANETS</span> Floor</div>
         </div>
-        <div class="message info" id="message">Spell words from the seven tiles!</div>
-        <div class="tiles" id="tiles"></div>
+        <div class="tray" id="tray"><span class="placeholder">Click tiles or type to spell…</span></div>
+        <div class="msg" id="msg">Spell a word of 3+ letters!</div>
+        <div class="tiles-row" id="tiles"></div>
         <div class="controls">
-          <button class="btn primary" id="btn-submit">SUBMIT ⏎</button>
-          <button class="btn" id="btn-back">⌫</button>
-          <button class="btn" id="btn-clear">CLEAR</button>
-          <button class="btn" id="btn-shuffle">⇄ SHUFFLE</button>
-          <button class="btn" id="btn-ascend" disabled>⬆ ASCEND</button>
+          <button class="btn btn-submit" id="btn-submit">SUBMIT ⏎</button>
+          <button class="btn btn-ghost" id="btn-back">⌫ DELETE</button>
+          <button class="btn btn-ghost" id="btn-clear">CLEAR</button>
+          <button class="btn btn-ghost" id="btn-shuffle">⇄ SHUFFLE</button>
+          <button class="btn btn-ghost" id="btn-hint">💡 HINT (2)</button>
+          <button class="btn btn-ascend" id="btn-ascend">⬆ ASCEND</button>
         </div>
       </div>
-      <div class="stats-col">
+      <div class="side">
         <div class="panel">
-          <h3>TIME</h3>
-          <div class="timer-num" id="timer-num">60</div>
-          <div class="bar"><div class="bar-fill" id="timer-bar"></div></div>
+          <h4>TIME</h4>
+          <div class="big" id="p-time">60</div>
+          <div class="bar"><i class="t-fill" id="p-timebar" style="width:100%"></i></div>
         </div>
         <div class="panel">
-          <h3>FLOOR PROGRESS</h3>
-          <div class="stat-row"><span>Floor score</span><b id="st-floor-score">0</b></div>
-          <div class="stat-row"><span>Target</span><b id="st-target">100</b></div>
-          <div class="bar"><div class="bar-fill target-fill" id="target-bar" style="width:0%"></div></div>
-          <div class="stat-row" style="margin-top:9px"><span>Total score</span><b id="st-total">0</b></div>
+          <h4>FLOOR PROGRESS</h4>
+          <div class="kv"><span>Floor score</span><b id="p-fscore">0</b></div>
+          <div class="kv"><span>Target</span><b class="goldv" id="p-target">100</b></div>
+          <div class="bar"><i class="p-fill" id="p-progbar" style="width:0%"></i></div>
+          <div class="kv" style="margin-top:6px"><span>Total score</span><b id="p-total">0</b></div>
         </div>
         <div class="panel">
-          <h3>COMBO</h3>
-          <div class="combo-big" id="combo-big">×1.00</div>
-          <div class="stat-row"><span>Chain</span><b id="st-chain">0 words</b></div>
-          <div class="stat-row"><span>Best chain</span><b id="st-best-chain">0</b></div>
+          <h4>COMBO CHAIN</h4>
+          <div class="combo-big" id="p-combo">×1.00</div>
+          <div class="kv"><span>Chain</span><b id="p-chain">0 words</b></div>
+          <div class="bar"><i class="f-fill" id="p-feverbar" style="width:0%"></i></div>
+          <div class="fever-tag" id="p-fever">🔥 FEVER ×2 — EVERYTHING PAYS DOUBLE!</div>
         </div>
         <div class="panel">
-          <h3>WORDS FOUND <span id="found-count">(0)</span></h3>
-          <div class="found-list" id="found-list"><span class="found-empty">No words yet this floor.</span></div>
+          <h4>WORDS FOUND (<span id="p-fcount">0</span>)</h4>
+          <div class="found-list" id="p-found"><span class="empty">No words yet — you can do this!</span></div>
         </div>
       </div>
     </div>
   </section>
 
-<style>
-  /* ---------- Floor interstitial & results ---------- */
-  #screen-floor, #screen-results { align-items: center; justify-content: center; text-align: center; padding: 30px 0; }
-  .floor-result-icon { font-size: 64px; margin-bottom: 8px; }
-  .floor-result-title { font-size: 44px; font-weight: 900; letter-spacing: 4px; color: var(--gold); }
-  .floor-result-title.fail { color: var(--bad); }
-  .floor-result-sub { font-size: 18px; color: var(--muted); margin: 10px 0 20px; max-width: 620px; line-height: 1.5; }
-  .result-stats {
-    display: grid; grid-template-columns: repeat(2, minmax(180px, 230px)); gap: 14px; margin: 8px 0 24px;
-  }
-  .result-stat { background: #141a36cc; border: 1px solid #ffffff26; border-radius: 14px; padding: 16px 10px; }
-  .result-stat .v { font-size: 32px; font-weight: 900; color: var(--gold2); }
-  .result-stat .k { font-size: 12px; letter-spacing: 3px; color: var(--muted); margin-top: 4px; }
-  .rating-stamp {
-    font-size: 120px; font-weight: 900; line-height: 1; color: var(--gold);
-    text-shadow: 0 0 44px #f2c14e88, 0 6px 0 #8a6410; animation: stampIn .6s cubic-bezier(.2,2.2,.4,1);
-    margin: 4px 0 2px;
-  }
-  @keyframes stampIn { from { transform: scale(2.6) rotate(-10deg); opacity: 0; } to { transform: scale(1) rotate(-4deg); opacity: 1; } }
-  .rating-word { font-size: 18px; letter-spacing: 4px; color: var(--muted); margin-bottom: 14px; }
-  .results-title { font-size: 40px; font-weight: 900; letter-spacing: 5px; }
-</style>
-
-  <!-- Floor interstitial -->
-  <section id="screen-floor" class="screen">
-    <div class="floor-result-icon" id="fr-icon">⬆️</div>
-    <div class="floor-result-title" id="fr-title">FLOOR CLEARED!</div>
-    <p class="floor-result-sub" id="fr-sub">You reached the target and climbed higher.</p>
-    <div class="result-stats">
-      <div class="result-stat"><div class="v" id="fr-floor-score">0</div><div class="k">FLOOR SCORE</div></div>
-      <div class="result-stat"><div class="v" id="fr-bonus">+0</div><div class="k">TIME BONUS</div></div>
-      <div class="result-stat"><div class="v" id="fr-words">0</div><div class="k">WORDS FOUND</div></div>
-      <div class="result-stat"><div class="v" id="fr-total">0</div><div class="k">TOTAL SCORE</div></div>
-    </div>
-    <button class="big-btn" id="btn-next-floor">CLIMB TO FLOOR 2 →</button>
-  </section>
-
-  <!-- Results -->
+  <!-- ======== RESULTS ======== -->
   <section id="screen-results" class="screen">
-    <div class="results-title">🏆 TOWER CONQUERED!</div>
-    <div class="rating-stamp" id="res-rating">S</div>
-    <div class="rating-word" id="res-rating-word">LEGENDARY LEXICOGRAPHER</div>
-    <div class="result-stats">
-      <div class="result-stat"><div class="v" id="res-score">0</div><div class="k">TOTAL SCORE</div></div>
-      <div class="result-stat"><div class="v" id="res-time">0:00</div><div class="k">TOTAL TIME</div></div>
-      <div class="result-stat"><div class="v" id="res-words">0</div><div class="k">WORDS FOUND</div></div>
-      <div class="result-stat"><div class="v" id="res-longest">–</div><div class="k">LONGEST WORD</div></div>
+    <div class="results-wrap">
+      <div style="font-size:13px;letter-spacing:5px;color:#b7a6ff;font-weight:700">TOWER CLEARED</div>
+      <div class="grade" id="r-grade">S</div>
+      <div class="grade-sub" id="r-sub">Lexicon legend. The tower bows to you.</div>
+      <div class="stat-grid">
+        <div class="stat-cell"><div class="v goldv" id="r-score">0</div><div class="k">TOTAL SCORE</div></div>
+        <div class="stat-cell"><div class="v" id="r-words">0</div><div class="k">WORDS FOUND</div></div>
+        <div class="stat-cell"><div class="v" id="r-best">—</div><div class="k">BEST WORD</div></div>
+        <div class="stat-cell"><div class="v" id="r-combo">×1.00</div><div class="k">BEST CHAIN</div></div>
+      </div>
+      <div class="best-words" id="r-bestwords"></div>
+      <button class="btn btn-again" id="btn-again">↻ CLIMB AGAIN</button>
+      <div id="selftest-out"></div>
     </div>
-    <button class="big-btn" id="btn-again">↻ CLIMB AGAIN</button>
   </section>
 </div>
-
 <script src="words.js"></script>
 <script>
 "use strict";
-// ================= LEX TOWER game logic =================
-const $ = (id) => document.getElementById(id);
-const FLOOR_SECONDS = 60;
-
-const state = {
-  screen: "title",
-  floor: 0,               // 0-based index into FLOORS
-  totalScore: 0,
-  floorScore: 0,
-  totalTimeUsed: 0,
-  timeLeft: FLOOR_SECONDS,
-  timerId: null,
-  tiles: [],              // [{letter, el}] in display order
-  current: [],            // tile indices in the tray, in order
-  found: new Set(),
-  combo: 0,
-  bestCombo: 0,
-  bestWord: "",
-  wordsTotal: 0,
-  demo: null,
+/* ================= audio (tiny synth) ================= */
+let AC = null;
+function beep(freq, dur, type, vol, when) {
+  try {
+    if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+    const t = AC.currentTime + (when || 0);
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol || 0.08, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur);
+  } catch (e) { /* audio unavailable */ }
+}
+const sfx = {
+  pick()  { beep(660, 0.06, "triangle", 0.05); },
+  good(n) { beep(523, 0.09, "triangle", 0.07); beep(659, 0.09, "triangle", 0.07, 0.07); beep(784 + (n || 0) * 12, 0.14, "triangle", 0.08, 0.14); },
+  gold()  { beep(1046, 0.1, "square", 0.05); beep(1568, 0.16, "square", 0.05, 0.08); },
+  bad()   { beep(170, 0.18, "sawtooth", 0.06); },
+  fever() { [440, 554, 659, 880, 1108].forEach((f, i) => beep(f, 0.12, "square", 0.05, i * 0.06)); },
+  clear() { [523, 659, 784, 1046].forEach((f, i) => beep(f, 0.13, "triangle", 0.07, i * 0.08)); },
+  win()   { [523, 659, 784, 1046, 1318, 1568].forEach((f, i) => beep(f, 0.2, "triangle", 0.08, i * 0.1)); }
 };
 
-// ---------- Audio (WebAudio synth) ----------
-let audioCtx = null;
-function ensureAudio() {
-  if (!audioCtx) {
-    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audioCtx = null; }
+/* ================= particles ================= */
+const fx = document.getElementById("fx"), fctx = fx.getContext("2d");
+let parts = [], fxRunning = false;
+function fxResize() { fx.width = innerWidth; fx.height = innerHeight; }
+addEventListener("resize", fxResize); fxResize();
+function burst(x, y, colors, n, spread) {
+  for (let i = 0; i < (n || 26); i++) {
+    const a = Math.random() * Math.PI * 2, v = 1.5 + Math.random() * (spread || 4.5);
+    parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2.2,
+      life: 1, decay: 0.011 + Math.random() * 0.014,
+      size: 3 + Math.random() * 5, color: colors[(Math.random() * colors.length) | 0],
+      shape: Math.random() < 0.4 ? "rect" : "circ", rot: Math.random() * 3 });
   }
-  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  if (!fxRunning) { fxRunning = true; requestAnimationFrame(fxTick); }
 }
-function tone(freq, dur, type, vol, when) {
-  if (!audioCtx) return;
-  const t = audioCtx.currentTime + (when || 0);
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.type = type || "sine";
-  osc.frequency.setValueAtTime(freq, t);
-  gain.gain.setValueAtTime(vol || 0.12, t);
-  gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  osc.connect(gain); gain.connect(audioCtx.destination);
-  osc.start(t); osc.stop(t + dur + 0.02);
+function fxTick() {
+  fctx.clearRect(0, 0, fx.width, fx.height);
+  parts = parts.filter(p => p.life > 0);
+  for (const p of parts) {
+    p.x += p.vx; p.y += p.vy; p.vy += 0.11; p.vx *= 0.985; p.life -= p.decay; p.rot += 0.08;
+    fctx.save(); fctx.globalAlpha = Math.max(p.life, 0); fctx.translate(p.x, p.y); fctx.rotate(p.rot);
+    fctx.fillStyle = p.color;
+    if (p.shape === "rect") fctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.62);
+    else { fctx.beginPath(); fctx.arc(0, 0, p.size / 2, 0, 7); fctx.fill(); }
+    fctx.restore();
+  }
+  if (parts.length) requestAnimationFrame(fxTick);
+  else { fxRunning = false; fctx.clearRect(0, 0, fx.width, fx.height); }
 }
-function sfxClick() { tone(660, 0.06, "triangle", 0.06); }
-function sfxGood(combo) {
-  const base = 523 + Math.min(combo, 8) * 40;
-  tone(base, 0.12, "sine", 0.14); tone(base * 1.25, 0.14, "sine", 0.12, 0.06); tone(base * 1.5, 0.18, "sine", 0.1, 0.12);
+function burstAtEl(el, colors, n) {
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  burst(r.left + r.width / 2, r.top + r.height / 2, colors, n);
 }
-function sfxBad() { tone(160, 0.22, "sawtooth", 0.07); tone(120, 0.26, "sawtooth", 0.05, 0.05); }
-function sfxClear() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, "triangle", 0.13, i * 0.09)); }
-function sfxTick() { tone(880, 0.05, "square", 0.04); }
-function sfxFanfare() { [392, 523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.3, "triangle", 0.13, i * 0.11)); }
 
-// ---------- Screens ----------
+/* ================= state ================= */
+const THEMES = ["PLANETS","MASTERS","GARDENS","COUNTER","DIAMOND","TRAVELS","BRIDGES","HARVEST","LANTERN","CAPTURE"];
+const S = {
+  screen: "title", floor: 0, banked: 0, floorScore: 0, combo: 0, bestCombo: 0,
+  timeLeft: 60, lastTick: 0, timer: null, tiles: [], tray: [], found: [],
+  goldIdx: -1, fever: 0, hints: 2, bestWord: "", bestWordScore: 0,
+  totalWords: 0, startedAt: 0, playing: false, allFound: []
+};
+const $ = id => document.getElementById(id);
+function totalScore() { return S.banked + S.floorScore; }
+function comboMult() { return Math.min(1 + 0.25 * S.combo, 3); }
+function feverOn() { return S.fever > 0; }
+function setMsg(text, cls) { const m = $("msg"); m.textContent = text; m.className = "msg" + (cls ? " " + cls : ""); }
 function showScreen(name) {
-  state.screen = name;
-  for (const s of ["title", "game", "floor", "results"]) {
-    $("screen-" + s).classList.toggle("active", s === name);
-  }
+  S.screen = name;
+  for (const n of ["title", "game", "results"]) $("screen-" + n).classList.toggle("on", n === name);
 }
-function setMessage(text, kind) {
-  const m = $("message");
-  m.textContent = text;
-  m.className = "message " + (kind || "info");
-}
-
-// ---------- Tower visual ----------
-function renderTower() {
-  const t = $("tower");
-  t.innerHTML = "";
-  for (let i = FLOORS.length - 1; i >= 0; i--) {
-    const d = document.createElement("div");
-    d.className = "tower-floor" + (i < state.floor ? " done" : i === state.floor ? " now" : "");
-    d.textContent = i < state.floor ? "✓ " + (i + 1) : "F" + (i + 1);
-    t.appendChild(d);
-  }
+function makeTileEl(ch, cls, small) {
+  const d = document.createElement("div");
+  d.className = "tile" + (small ? " small" : "") + (cls ? " " + cls : "");
+  d.textContent = ch;
+  return d;
 }
 
-// ---------- Floor setup ----------
-function multiplier() { return 1 + Math.min(state.combo, 8) * 0.25; }
-function shuffleArr(a) {
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
+/* ================= word helpers ================= */
+function letterCounts(str) {
+  const c = {};
+  for (const ch of str) c[ch] = (c[ch] || 0) + 1;
+  return c;
 }
-function startFloor(idx) {
-  state.floor = idx;
-  state.floorScore = 0;
-  state.timeLeft = FLOOR_SECONDS;
-  state.current = [];
-  state.found = new Set();
-  state.combo = 0;
-  const letters = shuffleArr(FLOORS[idx].letters.split(""));
-  state.tiles = letters.map((letter) => ({ letter }));
-  renderTower();
-  renderTiles();
-  renderTray();
-  renderFound();
-  updateStats();
-  $("floor-banner").innerHTML = "FLOOR <b>" + (idx + 1) + "</b> · TARGET <b>" + FLOORS[idx].target + "</b>";
-  $("h-floor").textContent = (idx + 1) + " / " + FLOORS.length;
-  setMessage("Floor " + (idx + 1) + ": spell words from " + FLOORS[idx].letters.split("").join(" · ") + "!", "info");
+function canSpell(word, counts, wild) {
+  const need = letterCounts(word);
+  let deficit = 0;
+  for (const ch in need) {
+    const have = counts[ch.toLowerCase()] || 0;
+    if (need[ch] > have) deficit += need[ch] - have;
+  }
+  return deficit <= (wild ? 1 : 0);
+}
+function rackCounts() {
+  const c = {};
+  for (const t of S.tiles) if (!t.wild) c[t.ch.toLowerCase()] = (c[t.ch.toLowerCase()] || 0) + 1;
+  return c;
+}
+function findWords(minLen) {
+  const counts = rackCounts(), hasWild = S.tiles.some(t => t.wild), out = [];
+  for (const w of WORDS) {
+    if (w.length < (minLen || 3)) continue;
+    if (canSpell(w, counts, hasWild)) out.push(w);
+  }
+  out.sort((a, b) => b.length - a.length || (a < b ? -1 : 1));
+  return out;
+}
+/* resolve the tray into a dictionary word; the wild tile becomes the missing letter.
+   If several words fit, prefer the letter the player typed for the wild tile,
+   then words not found yet — so the wild lands where the player aimed it. */
+function resolveTray() {
+  const plain = S.tray.filter(t => !t.wild).map(t => t.ch).join("");
+  if (!S.tray.some(t => t.wild)) {
+    const w = plain.toLowerCase();
+    return WORDS.has(w) ? { word: w, wildLetter: null } : null;
+  }
+  const plainCounts = letterCounts(plain.toLowerCase());
+  const wildTile = S.tray.find(t => t.wild);
+  const want = wildTile.resolvedAs ? wildTile.resolvedAs.toLowerCase() : null;
+  const foundSet = new Set(S.found.map(x => x.word));
+  const candidates = [];
+  for (const w of WORDS) {
+    if (w.length !== plain.length + 1) continue;
+    const wc = letterCounts(w);
+    let missing = null, ok = true;
+    for (const ch in wc) {
+      const rest = wc[ch] - (plainCounts[ch] || 0);
+      if (rest === 1 && missing === null) missing = ch;
+      else if (rest !== 0) { ok = false; break; }
+    }
+    if (ok && missing) candidates.push({ word: w, wildLetter: missing.toUpperCase() });
+  }
+  if (!candidates.length) return null;
+  if (want) {
+    const aimed = candidates.find(c => c.wildLetter.toLowerCase() === want);
+    if (aimed) return aimed;
+  }
+  return candidates.find(c => !foundSet.has(c.word)) || candidates[0];
+}
+
+/* ================= floor flow ================= */
+function startGame() {
+  S.banked = 0; S.bestCombo = 0; S.bestWord = ""; S.bestWordScore = 0;
+  S.totalWords = 0; S.allFound = []; S.startedAt = Date.now();
   showScreen("game");
+  setupFloor(0, true);
+}
+function setupFloor(idx, first) {
+  stopTimer();
+  S.floor = idx; S.floorScore = 0; S.combo = 0; S.fever = 0; S.hints = 2;
+  S.found = []; S.tray = []; S.timeLeft = 60; S.playing = false;
+  const f = FLOORS[idx];
+  const letters = f.letters.split("").sort(() => Math.random() - 0.5);
+  S.tiles = letters.map((ch, i) => ({ id: i, ch, wild: false, used: false }));
+  S.tiles.push({ id: 7, ch: "★", wild: true, used: false });
+  S.goldIdx = (Math.random() * 7) | 0;
+  document.body.classList.remove("fever");
+  /* intro card */
+  $("game-wrap").style.display = "none";
+  $("intro-card").classList.add("on");
+  $("intro-k").textContent = "FLOOR " + (idx + 1) + " OF 10";
+  $("intro-t").innerHTML = "The <span>" + f.letters + "</span> Floor";
+  let tip;
+  if (idx === 0) tip = "Spell words from the 7 tiles. The glowing <b>★ WILD tile</b> can be <b>any letter</b> — save it for a 7-letter jackpot. One tile is <b>GOLD</b>: words using it pay <b>double</b>. Reach <b>" + f.target + "</b> points in 60 seconds to climb.";
+  else if (idx === 3) tip = "The chains matter now: link valid words to raise your <b>combo multiplier</b> — and chain 8 in a row to ignite <b>FEVER</b>, ten seconds where everything pays double. Target: <b>" + f.target + "</b>.";
+  else tip = "Target: <b>" + f.target + "</b> points in 60 seconds. Long words pay quadratically — a 7-letter word is worth 49 before bonuses.";
+  $("intro-d").innerHTML = tip;
+  renderAll();
+}
+function beginFloor() {
+  $("intro-card").classList.remove("on");
+  $("game-wrap").style.display = "flex";
+  S.playing = true;
+  renderAll();
   startTimer();
+  if (S.floor === 0) coachTip();
+}
+function coachTip() {
+  const words = findWords(3);
+  const w = words.find(x => x.length >= 5) || words[0];
+  if (!w) return;
+  setMsg("Coach: try spelling “" + w.toUpperCase() + "” to get rolling!", "good");
+  pulseWord(w);
+}
+function pulseWord(w) {
+  const counts = rackCounts();
+  const need = letterCounts(w);
+  const ids = [];
+  for (const ch in need) {
+    let n = need[ch];
+    for (const t of S.tiles) {
+      if (n <= 0) break;
+      if (!t.wild && t.ch.toLowerCase() === ch && !ids.includes(t.id)) { ids.push(t.id); n--; }
+    }
+    if (n > 0) { const wild = S.tiles.find(t => t.wild); if (wild) ids.push(wild.id); }
+  }
+  for (const id of ids) {
+    const el = document.querySelector('[data-tile="' + id + '"]');
+    if (el) el.classList.add("pulse");
+  }
+  setTimeout(() => document.querySelectorAll(".tile.pulse").forEach(e => e.classList.remove("pulse")), 2600);
+}
+
+/* ================= rendering ================= */
+function renderRail() {
+  const rail = $("rail");
+  rail.querySelectorAll(".fl").forEach(e => e.remove());
+  for (let i = 0; i < 10; i++) {
+    const d = document.createElement("div");
+    d.className = "fl" + (i < S.floor ? " done" : i === S.floor ? " now" : "");
+    d.textContent = i < S.floor ? "✓ " + (i + 1) : "F" + (i + 1);
+    rail.appendChild(d);
+  }
 }
 function renderTiles() {
-  const wrap = $("tiles");
-  wrap.innerHTML = "";
-  state.tiles.forEach((tile, i) => {
-    const el = document.createElement("button");
-    el.className = "tile";
-    el.innerHTML = tile.letter + '<span class="pts">' + tile.letter.charCodeAt(0) % 3 + '</span>';
-    el.addEventListener("click", () => { ensureAudio(); addTile(i); });
-    tile.el = el;
-    wrap.appendChild(el);
-  });
-  refreshTileStates();
-}
-function refreshTileStates() {
-  state.tiles.forEach((tile, i) => {
-    tile.el.classList.toggle("used", state.current.includes(i));
-  });
+  const row = $("tiles");
+  row.innerHTML = "";
+  for (const t of S.tiles) {
+    const b = document.createElement("button");
+    b.className = "tile" + (t.wild ? " wild" : "") + (!t.wild && t.id === S.goldIdx ? " gold" : "") + (t.used ? " used" : "");
+    b.dataset.tile = t.id;
+    b.innerHTML = t.ch + (t.wild ? '<span class="badge">ANY</span>' : (!t.wild && t.id === S.goldIdx ? '<span class="badge">×2</span>' : ""));
+    b.addEventListener("click", () => pickTile(t.id));
+    row.appendChild(b);
+  }
 }
 function renderTray() {
   const tray = $("tray");
-  tray.querySelectorAll(".tray-letter").forEach((el) => el.remove());
-  $("tray-empty").style.display = state.current.length ? "none" : "block";
-  for (const i of state.current) {
-    const s = document.createElement("span");
-    s.className = "tray-letter";
-    s.textContent = state.tiles[i].letter;
-    tray.insertBefore(s, $("score-pop"));
+  tray.innerHTML = "";
+  if (!S.tray.length) {
+    tray.innerHTML = '<span class="placeholder">Click tiles or type to spell…</span>';
+    return;
   }
-  refreshTileStates();
-}
-function renderFound() {
-  const list = $("found-list");
-  list.innerHTML = "";
-  const words = [...state.found].sort((a, b) => b.length - a.length || a.localeCompare(b));
-  if (!words.length) {
-    list.innerHTML = '<span class="found-empty">No words yet this floor.</span>';
-  } else {
-    for (const w of words) {
-      const s = document.createElement("span");
-      s.className = "found-word" + (w.length >= 6 ? " long" : "");
-      s.textContent = w.toUpperCase();
-      list.appendChild(s);
-    }
+  for (const t of S.tray) {
+    const el = makeTileEl(t.wild && t.resolvedAs ? t.resolvedAs : t.ch,
+      t.wild ? "wild" : (t.id === S.goldIdx ? "gold" : ""), true);
+    el.style.cursor = "pointer";
+    el.title = "Click to remove";
+    el.addEventListener("click", () => unpickTile(t.id));
+    tray.appendChild(el);
   }
-  $("found-count").textContent = "(" + state.found.size + ")";
 }
-function updateStats() {
-  const target = FLOORS[state.floor].target;
-  $("st-floor-score").textContent = state.floorScore;
-  $("st-target").textContent = target;
-  $("target-bar").style.width = Math.min(100, (state.floorScore / target) * 100) + "%";
-  $("st-total").textContent = state.totalScore + state.floorScore;
-  $("h-score").textContent = state.totalScore + state.floorScore;
-  $("h-best").textContent = state.bestWord ? state.bestWord.toUpperCase() : "–";
-  const m = multiplier();
-  const cb = $("combo-big");
-  cb.textContent = "×" + m.toFixed(2);
-  cb.classList.toggle("hot", state.combo >= 4);
-  $("st-chain").textContent = state.combo + (state.combo === 1 ? " word" : " words");
-  $("st-best-chain").textContent = state.bestCombo;
-  const ascend = $("btn-ascend");
-  const ready = state.floorScore >= target;
-  ascend.disabled = !ready;
-  ascend.classList.toggle("ascend-ready", ready);
-  ascend.textContent = ready ? "⬆ ASCEND (+" + Math.ceil(state.timeLeft) * 2 + " bonus)" : "⬆ ASCEND";
-  const tn = $("timer-num");
-  tn.textContent = Math.ceil(state.timeLeft);
-  tn.classList.toggle("low", state.timeLeft <= 10);
-  const tb = $("timer-bar");
-  tb.style.width = (state.timeLeft / FLOOR_SECONDS) * 100 + "%";
-  tb.classList.toggle("low", state.timeLeft <= 10);
+function renderPanels() {
+  const f = FLOORS[S.floor];
+  $("ts-floor").textContent = (S.floor + 1) + " / 10";
+  $("ts-score").textContent = totalScore();
+  $("ts-best").textContent = S.bestWord || "—";
+  $("fl-name").textContent = "FLOOR " + (S.floor + 1) + " · TARGET " + f.target;
+  $("fl-theme").innerHTML = "The <span>" + f.letters + "</span> Floor";
+  $("p-time").textContent = Math.ceil(S.timeLeft);
+  $("p-timebar").style.width = Math.max(0, S.timeLeft / 60 * 100) + "%";
+  $("p-timebar").style.background = S.timeLeft <= 10 ? "linear-gradient(90deg,#ff5a6e,#ffa25e)" : "";
+  $("p-fscore").textContent = S.floorScore;
+  $("p-target").textContent = f.target;
+  $("p-progbar").style.width = Math.min(100, S.floorScore / f.target * 100) + "%";
+  $("p-total").textContent = totalScore();
+  $("p-combo").textContent = "×" + comboMult().toFixed(2);
+  $("p-chain").textContent = S.combo + (S.combo === 1 ? " word" : " words");
+  $("p-feverbar").style.width = Math.min(100, S.combo / 8 * 100) + "%";
+  $("p-fever").classList.toggle("on", feverOn());
+  $("btn-ascend").classList.toggle("show", S.floorScore >= f.target && S.playing);
+  $("btn-ascend").textContent = "⬆ ASCEND (+" + Math.ceil(S.timeLeft) * 2 + " bonus)";
+  $("btn-hint").textContent = "💡 HINT (" + S.hints + ")";
+  $("btn-hint").disabled = S.hints <= 0;
+  const fl = $("p-found");
+  $("p-fcount").textContent = S.found.length;
+  if (!S.found.length) fl.innerHTML = '<span class="empty">No words yet — you can do this!</span>';
+  else fl.innerHTML = S.found.map(x =>
+    '<span class="fw' + (x.gold ? " goldw" : "") + '">' + x.word.toUpperCase() + "</span>").join("");
+}
+function renderAll() { renderRail(); renderTiles(); renderTray(); renderPanels(); }
+
+/* ================= input ================= */
+function pickTile(id) {
+  if (!S.playing) return;
+  const t = S.tiles.find(x => x.id === id);
+  if (!t || t.used) return;
+  t.used = true; t.resolvedAs = null;
+  S.tray.push(t);
+  sfx.pick();
+  renderTiles(); renderTray();
+}
+function unpickTile(id) {
+  const i = S.tray.findIndex(t => t.id === id);
+  if (i < 0) return;
+  const t = S.tray[i];
+  t.used = false; t.resolvedAs = null;
+  S.tray.splice(i, 1);
+  renderTiles(); renderTray();
+}
+function clearTray() {
+  for (const t of S.tray) { t.used = false; t.resolvedAs = null; }
+  S.tray = [];
+  renderTiles(); renderTray();
+}
+function backspace() { if (S.tray.length) unpickTile(S.tray[S.tray.length - 1].id); }
+function shuffleTiles() {
+  if (!S.playing) return;
+  const free = S.tiles.filter(t => !t.used);
+  for (let i = free.length - 1; i > 0; i--) {
+    const j = (Math.random() * (i + 1)) | 0;
+    const a = free[i], b = free[j];
+    const tmp = { ch: a.ch, wild: a.wild };
+    a.ch = b.ch; a.wild = b.wild; b.ch = tmp.ch; b.wild = tmp.wild;
+  }
+  /* keep gold glued to a letter tile: re-pick if it landed on the wild slot */
+  renderTiles();
+  setMsg("Shuffled! Fresh eyes, fresh words.", "");
+}
+function typeLetter(ch) {
+  if (!S.playing) return;
+  ch = ch.toUpperCase();
+  const t = S.tiles.find(x => !x.used && !x.wild && x.ch === ch);
+  if (t) { pickTile(t.id); return; }
+  const wild = S.tiles.find(x => x.wild && !x.used);
+  if (wild) {
+    pickTile(wild.id);
+    wild.resolvedAs = ch;
+    renderTray();
+    setMsg("★ Wild tile stands in for “" + ch + "” — it resolves when you submit.", "");
+  }
 }
 
-// ---------- Word entry ----------
-function addTile(i) {
-  if (state.screen !== "game" || state.current.includes(i)) return;
-  state.current.push(i);
-  sfxClick();
-  renderTray();
-}
-function removeLast() {
-  if (!state.current.length) return;
-  state.current.pop();
-  renderTray();
-}
-function clearTray() { state.current = []; renderTray(); }
-function currentWord() { return state.current.map((i) => state.tiles[i].letter).join("").toLowerCase(); }
-function flashTray(kind) {
-  const tray = $("tray");
-  tray.classList.remove("good", "bad");
-  void tray.offsetWidth;
-  tray.classList.add(kind);
-  setTimeout(() => tray.classList.remove(kind), 450);
-}
-function popScore(points) {
-  const p = $("score-pop");
-  p.textContent = "+" + points;
-  p.classList.remove("show");
-  void p.offsetWidth;
-  p.classList.add("show");
-}
+/* ================= submit & scoring ================= */
 function submitWord() {
-  if (state.screen !== "game") return;
-  ensureAudio();
-  const word = currentWord();
-  if (word.length < 3) {
-    setMessage("Words need at least 3 letters.", "bad");
-    sfxBad(); flashTray("bad");
+  if (!S.playing || S.tray.length < 3) {
+    if (S.tray.length) { setMsg("Words need at least 3 letters!", "bad"); shakeTray(); }
     return;
   }
-  if (state.found.has(word)) {
-    state.combo = 0;
-    setMessage("“" + word.toUpperCase() + "” already found — combo broken!", "bad");
-    sfxBad(); flashTray("bad"); clearTray(); updateStats();
-    return;
+  const res = resolveTray();
+  const plain = S.tray.filter(t => !t.wild).map(t => t.ch).join("");
+  if (!res) { failWord("“" + plain + "” is not in the tower dictionary."); return; }
+  const word = res.word;
+  if (S.found.some(x => x.word === word)) { failWord("“" + word.toUpperCase() + "” already found — chain broken!"); return; }
+  const usedGold = S.tray.some(t => !t.wild && t.id === S.goldIdx);
+  const usedWild = S.tray.some(t => t.wild);
+  if (usedWild) {
+    const wt = S.tray.find(t => t.wild);
+    wt.resolvedAs = res.wildLetter;
+    renderTray();
   }
-  if (!WORDS.has(word)) {
-    state.combo = 0;
-    setMessage("“" + word.toUpperCase() + "” is not in the tower dictionary. Combo broken!", "bad");
-    sfxBad(); flashTray("bad"); clearTray(); updateStats();
-    return;
+  S.combo++;
+  S.bestCombo = Math.max(S.bestCombo, S.combo);
+  let pts = Math.round(word.length * word.length * comboMult());
+  let tags = [];
+  if (usedGold) { pts *= 2; tags.push("GOLD ×2"); }
+  if (feverOn()) { pts *= 2; tags.push("FEVER ×2"); }
+  S.floorScore += pts; S.totalWords++;
+  S.found.push({ word, pts, gold: usedGold });
+  S.allFound.push({ word, pts, gold: usedGold });
+  if (pts > S.bestWordScore) { S.bestWordScore = pts; S.bestWord = word.toUpperCase(); }
+  /* fever ignition at chain 8, 14, 20… */
+  if ((S.combo === 8 || S.combo === 14 || S.combo === 20) && !feverOn()) {
+    S.fever = 10;
+    document.body.classList.add("fever");
+    sfx.fever();
+    setMsg("🔥 FEVER IGNITED! Everything pays double for 10 seconds!", "fevermsg");
+    burst(innerWidth / 2, 240, ["#ff8a3c", "#ffd968", "#ff5a6e"], 46, 6);
+  } else if (usedGold) {
+    sfx.gold();
+    setMsg("🟡 GOLD! “" + word.toUpperCase() + "” +" + pts + (tags.length ? " (" + tags.join(" · ") + ")" : ""), "goldmsg");
+  } else {
+    sfx.good(S.combo);
+    setMsg(praise(word) + " “" + word.toUpperCase() + "” +" + pts + " (combo ×" + comboMult().toFixed(2) + ")", "good");
   }
-  state.combo += 1;
-  state.bestCombo = Math.max(state.bestCombo, state.combo);
-  const points = Math.round(word.length * word.length * multiplier());
-  state.floorScore += points;
-  state.found.add(word);
-  state.wordsTotal += 1;
-  if (word.length > state.bestWord.length) state.bestWord = word;
-  popScore(points);
-  flashTray("good");
-  sfxGood(state.combo);
-  const praise = word.length === 7 ? "ALL SEVEN LETTERS! " : word.length >= 6 ? "Brilliant! " : word.length === 5 ? "Nice! " : "";
-  setMessage(praise + "“" + word.toUpperCase() + "” +" + points + " (combo ×" + multiplier().toFixed(2) + ")", "good");
+  popScore("+" + pts, usedGold ? "goldpop" : (feverOn() ? "feverpop" : ""));
+  burstAtEl($("tray"), usedGold ? ["#ffd968", "#fff3bc", "#f5c542"] : ["#39d98a", "#a5ffc9", "#7c5cff"], 22);
+  for (const t of S.tray) { t.used = false; t.resolvedAs = null; }
+  S.tray = [];
+  renderAll();
+}
+function praise(w) {
+  if (w.length >= 7) return "JACKPOT!";
+  if (w.length === 6) return "Huge!";
+  if (w.length === 5) return "Great!";
+  return ["Nice!", "Sharp!", "Smooth!", "Got it!"][(Math.random() * 4) | 0];
+}
+function failWord(text) {
+  S.combo = 0;
+  sfx.bad();
+  setMsg(text, "bad");
+  shakeTray();
+  renderPanels();
+}
+function shakeTray() {
+  const t = $("tray");
+  t.classList.remove("shake"); void t.offsetWidth; t.classList.add("shake");
+}
+function popScore(text, cls) {
+  const tray = $("tray");
+  const el = document.createElement("div");
+  el.className = "score-pop " + (cls || "");
+  el.textContent = text;
+  el.style.right = "18px"; el.style.top = "-16px";
+  tray.appendChild(el);
+  setTimeout(() => el.remove(), 1200);
+}
+function useHint() {
+  if (!S.playing || S.hints <= 0) return;
+  const found = new Set(S.found.map(x => x.word));
+  const w = findWords(3).find(x => !found.has(x));
+  if (!w) { setMsg("No more words hide in this rack — ascend or shuffle!", ""); return; }
+  S.hints--;
   clearTray();
-  renderFound();
-  updateStats();
-  if (state.floorScore >= FLOORS[state.floor].target) {
-    setMessage("Target reached! ASCEND for a time bonus, or keep spelling for more points.", "info");
-  }
+  setMsg("💡 Hint: “" + w.toUpperCase() + "” is hiding in your tiles.", "goldmsg");
+  pulseWord(w);
+  renderPanels();
 }
 
-// ---------- Timer & floor end ----------
+/* ================= timer & floor end ================= */
 function startTimer() {
   stopTimer();
-  if (state.demo) return;
-  state.timerId = setInterval(() => {
-    state.timeLeft -= 0.1;
-    if (state.timeLeft <= 5.05 && state.timeLeft > 0 && Math.abs(state.timeLeft - Math.round(state.timeLeft)) < 0.06) sfxTick();
-    if (state.timeLeft <= 0) {
-      state.timeLeft = 0;
-      updateStats();
-      endFloor(false);
-      return;
+  S.lastTick = Date.now();
+  S.timer = setInterval(() => {
+    const now = Date.now();
+    const dt = (now - S.lastTick) / 1000;
+    S.lastTick = now;
+    if (!S.playing) return;
+    S.timeLeft -= dt;
+    if (S.fever > 0) {
+      S.fever -= dt;
+      if (S.fever <= 0) { S.fever = 0; document.body.classList.remove("fever"); }
     }
-    updateStats();
-  }, 100);
+    if (S.timeLeft <= 0) { S.timeLeft = 0; renderPanels(); timeUp(); return; }
+    renderPanels();
+  }, 200);
 }
-function stopTimer() {
-  if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
-}
-function endFloor(ascendedEarly) {
+function stopTimer() { if (S.timer) { clearInterval(S.timer); S.timer = null; } }
+function timeUp() {
   stopTimer();
-  const target = FLOORS[state.floor].target;
-  const cleared = state.floorScore >= target;
-  const bonus = cleared && ascendedEarly ? Math.ceil(state.timeLeft) * 2 : 0;
-  state.totalTimeUsed += FLOOR_SECONDS - state.timeLeft;
-  if (cleared) {
-    state.totalScore += state.floorScore + bonus;
-    sfxClear();
-    if (state.floor === FLOORS.length - 1) { showResults(); return; }
-    $("fr-icon").textContent = "⬆️";
-    $("fr-title").textContent = "FLOOR " + (state.floor + 1) + " CLEARED!";
-    $("fr-title").classList.remove("fail");
-    $("fr-sub").textContent = "You scored " + state.floorScore + " against a target of " + target +
-      (bonus ? ", plus a +" + bonus + " time bonus for climbing early." : ". The tower opens upward…");
-    $("fr-bonus").textContent = "+" + bonus;
-    $("btn-next-floor").textContent = "CLIMB TO FLOOR " + (state.floor + 2) + " →";
-  } else {
-    sfxBad();
-    $("fr-icon").textContent = "🧱";
-    $("fr-title").textContent = "THE STAIRS ARE BLOCKED";
-    $("fr-title").classList.add("fail");
-    $("fr-sub").textContent = "You scored " + state.floorScore + " but floor " + (state.floor + 1) +
-      " demands " + target + ". The tower lets you try this floor again — your total score is safe.";
-    $("fr-bonus").textContent = "+0";
-    $("btn-next-floor").textContent = "↻ RETRY FLOOR " + (state.floor + 1);
-  }
-  $("fr-floor-score").textContent = state.floorScore;
-  $("fr-words").textContent = state.found.size;
-  $("fr-total").textContent = state.totalScore;
-  $("h-score").textContent = state.totalScore;
-  showScreen("floor");
-  state.pendingNext = cleared ? state.floor + 1 : state.floor;
+  const f = FLOORS[S.floor];
+  if (S.floorScore >= f.target) { ascend(true); return; }
+  S.playing = false;
+  sfx.bad();
+  burst(innerWidth / 2, 300, ["#ff5a6e", "#69719e"], 20, 3);
+  setMsg("Time! You needed " + f.target + " — the floor resets. You keep your banked score.", "bad");
+  setTimeout(() => { if (S.screen === "game") setupFloor(S.floor, false); }, 1600);
+}
+function ascend(auto) {
+  const f = FLOORS[S.floor];
+  if (S.floorScore < f.target && !auto) return;
+  stopTimer();
+  S.playing = false;
+  const bonus = Math.ceil(S.timeLeft) * 2;
+  S.banked += S.floorScore + bonus;
+  S.floorScore = 0;
+  sfx.clear();
+  burst(innerWidth / 2, 260, ["#39d98a", "#a5ffc9", "#ffd968"], 52, 6.5);
+  document.body.classList.remove("fever"); S.fever = 0;
+  if (S.floor >= 9) { setTimeout(showResults, 700); return; }
+  setTimeout(() => setupFloor(S.floor + 1, false), 700);
+}
+function gradeFor(score) {
+  if (score >= 2600) return ["S", "Lexicon legend. The tower bows to you."];
+  if (score >= 2100) return ["A", "Tower master — one step from legend."];
+  if (score >= 1600) return ["B", "A strong climb. The top floors felt your pace."];
+  return ["C", "You reached the roof! Longer words and longer chains pay quadratically."];
 }
 function showResults() {
-  const total = state.totalScore;
-  let rating, word;
-  if (total >= 4200) { rating = "S"; word = "LEGENDARY LEXICOGRAPHER"; }
-  else if (total >= 3300) { rating = "A"; word = "TOWER WORDSMITH"; }
-  else if (total >= 2400) { rating = "B"; word = "STAIRWELL SCRIBE"; }
-  else { rating = "C"; word = "TOWER TOURIST"; }
-  $("res-rating").textContent = rating;
-  $("res-rating-word").textContent = word;
-  $("res-score").textContent = total;
-  const mins = Math.floor(state.totalTimeUsed / 60);
-  const secs = Math.round(state.totalTimeUsed % 60);
-  $("res-time").textContent = mins + ":" + String(secs).padStart(2, "0");
-  $("res-words").textContent = state.wordsTotal;
-  $("res-longest").textContent = state.bestWord ? state.bestWord.toUpperCase() : "–";
-  sfxFanfare();
+  stopTimer();
+  const total = S.banked;
+  const secs = Math.max(1, Math.round((Date.now() - S.startedAt) / 1000));
+  const g = gradeFor(total);
+  $("r-grade").textContent = g[0];
+  $("r-sub").textContent = g[1] + "  ·  ⏱ " + Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0");
+  $("r-score").textContent = total;
+  $("r-words").textContent = S.totalWords;
+  $("r-best").textContent = S.bestWord || "—";
+  $("r-combo").textContent = "×" + Math.min(1 + 0.25 * S.bestCombo, 3).toFixed(2);
+  const top = S.allFound.slice().sort((a, b) => b.pts - a.pts).slice(0, 5);
+  $("r-bestwords").innerHTML = "Your biggest words: " + top.map(x =>
+    '<span class="fw' + (x.gold ? " goldw" : "") + '">' + x.word.toUpperCase() + " +" + x.pts + "</span>").join("");
+  $("ts-score").textContent = total;
+  $("ts-floor").textContent = "10 / 10";
+  $("ts-best").textContent = S.bestWord || "—";
   showScreen("results");
-}
-function resetGame() {
-  state.totalScore = 0;
-  state.totalTimeUsed = 0;
-  state.bestWord = "";
-  state.bestCombo = 0;
-  state.wordsTotal = 0;
-  $("h-score").textContent = "0";
-  $("h-best").textContent = "–";
+  sfx.win();
+  burst(innerWidth * 0.3, 220, ["#ffd968", "#f5c542", "#fff3bc"], 40, 6);
+  burst(innerWidth * 0.7, 220, ["#7c5cff", "#b7a6ff", "#39d98a"], 40, 6);
 }
 
-// ---------- Input ----------
-$("btn-start").addEventListener("click", () => { ensureAudio(); resetGame(); startFloor(0); });
+/* ================= wiring ================= */
+$("btn-start").addEventListener("click", startGame);
+$("btn-go").addEventListener("click", beginFloor);
+$("btn-again").addEventListener("click", startGame);
 $("btn-submit").addEventListener("click", submitWord);
-$("btn-back").addEventListener("click", () => { ensureAudio(); removeLast(); });
-$("btn-clear").addEventListener("click", () => { ensureAudio(); clearTray(); });
-$("btn-shuffle").addEventListener("click", () => {
-  ensureAudio();
-  const used = new Set(state.current.map((i) => state.tiles[i].letter + "#" + i));
-  const order = shuffleArr(state.tiles.map((_, i) => i));
-  const newTiles = order.map((i) => state.tiles[i]);
-  const newCurrent = state.current.map((i) => order.indexOf(i));
-  state.tiles = newTiles;
-  state.current = newCurrent;
-  sfxClick();
-  renderTiles();
-  renderTray();
-});
-$("btn-ascend").addEventListener("click", () => {
-  if (state.floorScore >= FLOORS[state.floor].target) endFloor(true);
-});
-$("btn-next-floor").addEventListener("click", () => { ensureAudio(); startFloor(state.pendingNext ?? 0); });
-$("btn-again").addEventListener("click", () => { ensureAudio(); resetGame(); startFloor(0); });
-
-document.addEventListener("keydown", (e) => {
-  if (state.screen === "title" && (e.key === "Enter" || e.key === " ")) {
-    ensureAudio(); resetGame(); startFloor(0); return;
+$("btn-back").addEventListener("click", backspace);
+$("btn-clear").addEventListener("click", clearTray);
+$("btn-shuffle").addEventListener("click", shuffleTiles);
+$("btn-hint").addEventListener("click", useHint);
+$("btn-ascend").addEventListener("click", () => ascend(false));
+document.addEventListener("keydown", e => {
+  if (S.screen !== "game") {
+    if (S.screen === "title" && e.key === "Enter") startGame();
+    return;
   }
-  if (state.screen === "floor" && e.key === "Enter") { ensureAudio(); startFloor(state.pendingNext ?? 0); return; }
-  if (state.screen === "results" && e.key === "Enter") { ensureAudio(); resetGame(); startFloor(0); return; }
-  if (state.screen !== "game") return;
-  if (e.key === "Enter") { submitWord(); return; }
-  if (e.key === "Backspace") { e.preventDefault(); removeLast(); return; }
-  if (e.key === "Escape") { clearTray(); return; }
-  if (/^[a-zA-Z]$/.test(e.key)) {
-    ensureAudio();
-    const letter = e.key.toUpperCase();
-    const idx = state.tiles.findIndex((t, i) => t.letter === letter && !state.current.includes(i));
-    if (idx >= 0) addTile(idx);
-  }
+  if (!S.playing) { if (e.key === "Enter") beginFloor(); return; }
+  if (e.key === "Enter") submitWord();
+  else if (e.key === "Backspace") { e.preventDefault(); backspace(); }
+  else if (e.key === "Escape") clearTray();
+  else if (/^[a-zA-Z]$/.test(e.key)) typeLetter(e.key);
 });
 
-// ---------- Demo states (for screenshots; timer paused) ----------
-function applyDemo(name) {
-  state.demo = name;
-  document.body.classList.add("demo");
-  resetGame();
-  if (name === "play" || name === "combo") {
-    const floorIdx = name === "play" ? 2 : 7;
-    startFloor(floorIdx);
-    state.totalScore = name === "play" ? 315 : 1980;
-    const seeds = name === "play"
-      ? ["garden", "danger", "grand", "range", "drag", "gear", "sand"]
-      : ["harvest", "hearts", "earth", "share", "stave", "shave", "rates", "stare", "hater", "vast", "heat", "hare"];
-    state.combo = name === "play" ? 3 : 7;
-    state.bestCombo = state.combo;
-    for (const w of seeds) {
-      state.found.add(w);
-      state.floorScore += Math.round(w.length * w.length * (1 + Math.min(state.combo, 8) * 0.25));
-      if (w.length > state.bestWord.length) state.bestWord = w;
-    }
-    state.wordsTotal = state.found.size + (name === "play" ? 21 : 96);
-    state.timeLeft = name === "play" ? 37 : 18;
-    // Put a partial word in the tray.
-    const partial = name === "play" ? "GRAD" : "HEAR";
-    for (const ch of partial) {
-      const idx = state.tiles.findIndex((t, i) => t.letter === ch && !state.current.includes(i));
-      if (idx >= 0) state.current.push(idx);
-    }
-    renderTray();
-    renderFound();
-    updateStats();
-    if (name === "combo") {
-      popScore(98);
-      setMessage("Brilliant! “HARVEST” +98 (combo ×2.75)", "good");
-      flashTray("good");
-    } else {
-      setMessage("Nice! “GARDEN” +38 (combo ×1.75)", "good");
-    }
-    return;
+/* ================= title hero ================= */
+function fillHero() {
+  const rows = [
+    { id: "hero-w1", word: "PLANE", dim: true },
+    { id: "hero-w2", word: "PLANETS", dim: false },
+    { id: "hero-w3", word: "PLANET", dim: true }
+  ];
+  for (const r of rows) {
+    const el = $(r.id);
+    el.innerHTML = "";
+    r.word.split("").forEach((ch, i) => {
+      const isLast = i === r.word.length - 1;
+      const cls = r.dim ? "hero-sm" : ("hero" + (isLast ? " gold" : ""));
+      el.appendChild(makeTileEl(ch, cls, false));
+    });
   }
-  if (name === "floor") {
-    state.floor = 3;
-    state.totalScore = 1240;
-    state.floorScore = 286;
-    state.found = new Set(["counter", "trounce", "recount", "court", "outer", "route", "ounce", "cornet", "toner", "cuter"]);
-    state.totalTimeUsed = 210;
-    $("fr-icon").textContent = "⬆️";
-    $("fr-title").textContent = "FLOOR 4 CLEARED!";
-    $("fr-sub").textContent = "You scored 286 against a target of 190, plus a +44 time bonus for climbing early. The tower opens upward…";
-    $("fr-floor-score").textContent = "286";
-    $("fr-bonus").textContent = "+44";
-    $("fr-words").textContent = "10";
-    $("fr-total").textContent = "1240";
-    $("btn-next-floor").textContent = "CLIMB TO FLOOR 5 →";
-    $("h-floor").textContent = "4 / 10";
-    $("h-score").textContent = "1240";
-    showScreen("floor");
-    return;
-  }
-  if (name === "results") {
-    state.totalScore = 4475;
-    state.totalTimeUsed = 512;
-    state.wordsTotal = 148;
-    state.bestWord = "counter";
-    $("h-floor").textContent = "10 / 10";
-    $("h-score").textContent = "4475";
-    $("h-best").textContent = "COUNTER";
-    showResults();
-    return;
-  }
-  showScreen("title");
 }
+fillHero();
 
-// ---------- Init ----------
-renderTower();
-const demoParam = new URLSearchParams(location.search).get("demo");
-if (demoParam) applyDemo(demoParam);
+/* ================= demo states (screenshots) ================= */
+function demoSetup(floorIdx, opts) {
+  showScreen("game");
+  S.floor = floorIdx;
+  const f = FLOORS[floorIdx];
+  S.tiles = f.letters.split("").map((ch, i) => ({ id: i, ch, wild: false, used: false }));
+  S.tiles.push({ id: 7, ch: "★", wild: true, used: false });
+  S.goldIdx = opts.goldIdx;
+  S.banked = opts.banked; S.floorScore = opts.floorScore;
+  S.combo = opts.combo; S.bestCombo = opts.combo;
+  S.found = opts.found; S.timeLeft = opts.time; S.hints = opts.hints;
+  S.bestWord = opts.bestWord; S.playing = true;
+  S.tray = [];
+  for (const id of opts.trayIds) {
+    const t = S.tiles.find(x => x.id === id);
+    t.used = true; S.tray.push(t);
+  }
+  $("intro-card").classList.remove("on");
+  $("game-wrap").style.display = "flex";
+  if (opts.fever) { S.fever = 8; document.body.classList.add("fever"); }
+  renderAll();
+  setMsg(opts.msg, opts.msgCls);
+  if (opts.pop) {
+    const el = document.createElement("div");
+    el.className = "score-pop " + (opts.popCls || "");
+    el.textContent = opts.pop;
+    el.style.cssText = "right:18px;top:-16px;animation:none;opacity:1";
+    $("tray").appendChild(el);
+  }
+}
+const params = new URLSearchParams(location.search);
+const demo = params.get("demo");
+if (demo || params.get("selftest")) document.documentElement.classList.add("still");
+if (demo === "play") {
+  demoSetup(2, {
+    goldIdx: 0, banked: 315, floorScore: 298, combo: 3, time: 37, hints: 2,
+    bestWord: "GARDEN", trayIds: [0, 2, 1, 3],
+    found: [
+      { word: "danger", pts: 38, gold: false }, { word: "garden", pts: 61, gold: true },
+      { word: "grand", pts: 31, gold: false }, { word: "range", pts: 31, gold: false },
+      { word: "drag", pts: 20, gold: false }, { word: "gear", pts: 24, gold: false },
+      { word: "sand", pts: 16, gold: false }
+    ],
+    msg: "🟡 GOLD! “GARDEN” +61 (combo ×1.75 · GOLD ×2) — gold tiles pay double!", msgCls: "goldmsg",
+    pop: "+61", popCls: "goldpop"
+  });
+} else if (demo === "combo") {
+  demoSetup(7, {
+    fever: true,
+    goldIdx: 0, banked: 1480, floorScore: 512, combo: 11, time: 41, hints: 1,
+    bestWord: "HARVEST", trayIds: [0, 1, 2, 4],
+    found: [
+      { word: "harvest", pts: 196, gold: true }, { word: "earth", pts: 50, gold: false },
+      { word: "heart", pts: 45, gold: false }, { word: "share", pts: 40, gold: false },
+      { word: "rates", pts: 36, gold: false }, { word: "stare", pts: 36, gold: false },
+      { word: "hear", pts: 24, gold: false }, { word: "hare", pts: 20, gold: false },
+      { word: "rate", pts: 20, gold: false }, { word: "star", pts: 20, gold: false },
+      { word: "tear", pts: 16, gold: false }, { word: "ears", pts: 16, gold: false }
+    ],
+    msg: "🔥 FEVER! “HARVEST” +196 — everything pays DOUBLE!", msgCls: "fevermsg",
+    pop: "+196", popCls: "feverpop"
+  });
+} else if (demo === "results") {
+  S.banked = 2845; S.totalWords = 47; S.bestWord = "PLANETS"; S.bestWordScore = 122;
+  S.bestCombo = 14; S.startedAt = Date.now() - 252000;
+  S.allFound = [
+    { word: "planets", pts: 122, gold: true }, { word: "harvest", pts: 196, gold: true },
+    { word: "capture", pts: 110, gold: false }, { word: "diamond", pts: 98, gold: false },
+    { word: "lantern", pts: 92, gold: false }, { word: "garden", pts: 61, gold: true }
+  ];
+  showResults();
+}
+</script>
+<script>
+/* ================= built-in self test (?selftest=1) ================= */
+if (new URLSearchParams(location.search).get("selftest") === "1") {
+  (async () => {
+    const out = [];
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    const ok = (cond, label) => out.push((cond ? "PASS " : "FAIL ") + label);
+    function spell(word, wildFor) {
+      clearTray();
+      for (const ch of word.toUpperCase()) {
+        const t = S.tiles.find(t => !t.used && !t.wild && t.ch === ch);
+        if (t && ch !== wildFor) { pickTile(t.id); continue; }
+        const w = S.tiles.find(t => t.wild && !t.used);
+        if (w) pickTile(w.id);
+      }
+    }
+    try {
+      startGame();
+      await sleep(80);
+      beginFloor();
+      stopTimer(); S.timeLeft = 9999;
+      spell("PLANET");
+      submitWord();
+      ok(S.combo === 1 && S.floorScore >= 45, "PLANET accepted, combo 1, floorScore=" + S.floorScore);
+      spell("PLA");
+      submitWord();
+      ok(S.combo === 0, "non-word breaks the combo");
+      spell("PLANETS", "S");
+      submitWord();
+      ok(S.found.some(x => x.word === "planets"), "wild tile completes PLANETS");
+      let guard = 0;
+      while (S.screen !== "results" && guard++ < 80) {
+        if ($("intro-card").classList.contains("on")) { beginFloor(); stopTimer(); S.timeLeft = 9999; await sleep(40); continue; }
+        if (!S.playing) { await sleep(150); continue; }
+        const target = FLOORS[S.floor].target;
+        let tries = 0;
+        while (S.floorScore < target && tries++ < 40 && S.playing) {
+          const seen = new Set(S.found.map(x => x.word));
+          const w = findWords(3).find(x => !seen.has(x));
+          if (!w) break;
+          spell(w);
+          submitWord();
+        }
+        if (S.playing && S.floorScore >= target) ascend(false);
+        await sleep(850);
+      }
+      ok(S.screen === "results", "climbed all 10 floors to the results screen");
+      ok(S.banked >= 1500, "banked total is sane: " + S.banked);
+      out.push("SUMMARY banked=" + S.banked + " words=" + S.totalWords + " bestCombo=" + S.bestCombo + " bestWord=" + S.bestWord);
+    } catch (err) {
+      out.push("ERROR " + (err && err.message));
+    }
+    const el = document.getElementById("selftest-out");
+    const verdict = out.some(l => l.indexOf("FAIL") === 0 || l.indexOf("ERROR") === 0) ? "SELFTEST-FAIL" : "SELFTEST-OK";
+    el.style.display = "block";
+    el.textContent = verdict + "\n" + out.join("\n");
+    document.title = verdict;
+  })();
+}
 </script>
 </body>
 </html>
